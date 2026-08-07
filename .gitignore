@@ -1,0 +1,13 @@
+# Test dependencies (downloaded by install_deps.lua)
+test/.deps/
+
+# Test cache files
+test/*.lua~
+test/*.out
+
+# Swap files
+*.swp
+
+# Temporary files
+*~
+

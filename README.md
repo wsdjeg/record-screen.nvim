@@ -2,6 +2,7 @@
 
 record-screen.nvim is a Neovim screen recording plugin that uses [ffmpeg](https://www.ffmpeg.org/) command for screen recording.
 
+[![Run Tests](https://github.com/wsdjeg/record-screen.nvim/actions/workflows/test.yml/badge.svg)](https://github.com/wsdjeg/record-screen.nvim/actions/workflows/test.yml)
 [![GitHub License](https://img.shields.io/github/license/wsdjeg/record-screen.nvim)](LICENSE)
 [![GitHub Issues or Pull Requests](https://img.shields.io/github/issues/wsdjeg/record-screen.nvim)](https://github.com/wsdjeg/record-screen.nvim/issues)
 [![GitHub commit activity](https://img.shields.io/github/commit-activity/m/wsdjeg/record-screen.nvim)](https://github.com/wsdjeg/record-screen.nvim/commits/master/)
@@ -132,3 +133,4 @@ GitHub.
 
 Love this plugin? Follow [me](https://wsdjeg.net/) on
 [GitHub](https://github.com/wsdjeg).
+
