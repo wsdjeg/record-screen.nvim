@@ -47,5 +47,3 @@ function TestRecordScreen:test_setup_default_values()
     lu.assertTrue(true)
 end
 
-os.exit(lu.LuaUnit.run())
-

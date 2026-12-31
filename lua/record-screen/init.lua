@@ -57,35 +57,53 @@ local function region_enabled()
     return region ~= nil and region_grabber() ~= nil
 end
 
+--- Build the ffmpeg arguments from `argvs`, injecting the selected region
+--- options into the grabber input only.
+---
+--- `argvs` may describe several inputs (for example a dshow audio device plus
+--- a gdigrab desktop input), and region options such as `-offset_x` are
+--- private to the grabber. They must only be added to the input whose format
+--- is the region grabber, and never to other inputs.
+---@param cmd string[]
 local function append_input_args(cmd)
     local grabber = region and region_grabber()
     local w, h
     if grabber then
         w, h = even_size(region)
     end
+    -- Format of the input currently being described. Updated by `-f`/`-format`
+    -- and reset by `-i`, so region options land on the right input.
+    local input_format
     local i = 1
     while i <= #argvs do
         local v = argvs[i]
-        local input = argvs[i + 1]
-        if grabber == 'gdigrab' and v == '-i' and input then
-            -- gdigrab private options must be placed before the input.
-            table.insert(cmd, '-offset_x')
-            table.insert(cmd, tostring(region.x))
-            table.insert(cmd, '-offset_y')
-            table.insert(cmd, tostring(region.y))
-            table.insert(cmd, '-video_size')
-            table.insert(cmd, w .. 'x' .. h)
+        local value = argvs[i + 1]
+        if (v == '-f' or v == '-format') and value then
+            input_format = value
             table.insert(cmd, v)
-            table.insert(cmd, input)
+            table.insert(cmd, value)
             i = i + 2
-            grabber = nil
-        elseif grabber == 'x11grab' and v == '-i' and input then
-            table.insert(cmd, '-video_size')
-            table.insert(cmd, w .. 'x' .. h)
+        elseif v == '-i' and value then
+            if grabber and input_format == grabber then
+                -- Input options must be placed before the input they belong to.
+                if grabber == 'gdigrab' then
+                    table.insert(cmd, '-offset_x')
+                    table.insert(cmd, tostring(region.x))
+                    table.insert(cmd, '-offset_y')
+                    table.insert(cmd, tostring(region.y))
+                end
+                table.insert(cmd, '-video_size')
+                table.insert(cmd, w .. 'x' .. h)
+                if grabber == 'x11grab' then
+                    -- x11grab expects the position in the input name.
+                    value = value .. '+' .. region.x .. ',' .. region.y
+                end
+                grabber = nil
+            end
             table.insert(cmd, v)
-            table.insert(cmd, input .. '+' .. region.x .. ',' .. region.y)
+            table.insert(cmd, value)
+            input_format = nil
             i = i + 2
-            grabber = nil
         else
             table.insert(cmd, v)
             i = i + 1

@@ -10,6 +10,9 @@ local test_files = {}
 
 -- Determine the search pattern based on _G.TEST_PATTERN
 local pattern = _G.TEST_PATTERN
+-- luaunit collects every global whose name starts with 'test' (case
+-- insensitive) as a test suite, so drop the helper global before running.
+_G.TEST_PATTERN = nil
 if pattern and pattern ~= '' then
     -- If pattern looks like a full path (contains / or \), use it directly
     if pattern:match('[/\\]') then
