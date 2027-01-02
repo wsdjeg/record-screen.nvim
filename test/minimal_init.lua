@@ -12,9 +12,28 @@ vim.opt.verbose = 1
 -- Set up package path for:
 -- 1. lua/?.lua - Main plugin source code
 -- 2. test/?.lua - Mock modules (like notify.lua)
--- 3. test/.deps/?.lua - Test dependencies (luaunit, job.nvim)
+-- 3. test/.deps/?.lua - Test dependencies (luaunit, job.nvim, luacov)
 package.path = 'lua/?.lua;test/?.lua;test/.deps/?.lua;' .. package.path
 vim.opt.runtimepath:prepend('.')
+
+-- Enable luacov line coverage when COVERAGE=1 is set (see `make coverage`).
+-- Must run before any plugin source is loaded, otherwise top-level chunk lines
+-- are not instrumented and show up as never executed.
+if vim.env.COVERAGE == '1' then
+    local ok, runner = pcall(require, 'luacov.runner')
+    if ok then
+        runner.init({
+            statsfile = vim.fn.getcwd() .. '/luacov.stats.out',
+            -- luacov strips the '.lua' extension before matching, so the
+            -- include pattern must not mention it
+            include = { 'lua/record%-screen/' },
+        })
+        _G.__luacov_runner = runner
+        print('luacov enabled')
+    else
+        print('[WARN] luacov not available, running without coverage: ' .. tostring(runner))
+    end
+end
 
 -- Create temporary test directory
 local test_dir = vim.fn.tempname() .. '_record_screen_nvim_test'

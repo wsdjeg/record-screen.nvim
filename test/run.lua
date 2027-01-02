@@ -71,13 +71,20 @@ for _, file in ipairs(test_files) do
     end
 end
 
+local exit_code = 0
 if has_error then
     print('Errors occurred while loading test files.')
-    os.exit(1)
+    exit_code = 1
+else
+    -- Run luaunit
+    exit_code = lu.LuaUnit.run() or 0
 end
 
--- Run luaunit
-local exit_code = lu.LuaUnit.run()
+-- Flush luacov stats when running with coverage (make coverage).
+-- Must happen before os.exit, otherwise the stats file is never written.
+if _G.__luacov_runner then
+    pcall(_G.__luacov_runner.shutdown)
+end
 
 -- Exit with appropriate code
 if exit_code ~= 0 then

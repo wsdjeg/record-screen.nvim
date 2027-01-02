@@ -1,6 +1,11 @@
 # Test dependencies (downloaded by install_deps.lua)
 test/.deps/
 
+# Coverage artifacts (see `make coverage`)
+luacov.stats.out
+luacov.report.out
+coverage.log
+
 # Test cache files
 test/*.lua~
 test/*.out
